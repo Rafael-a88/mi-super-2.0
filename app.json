@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "miApp",
-    "slug": "miApp",
+    "name": "Mi Super",
+    "slug": "mi-super",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "miapp",
+    "scheme": "misuper",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -20,7 +20,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.falitorre.miApp"
+      "package": "com.falitorre.misuper"
     },
     "web": {
       "output": "static",

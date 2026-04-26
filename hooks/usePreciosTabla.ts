@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  collection, getDocs, addDoc, updateDoc, doc
+  collection, getDocs, addDoc, updateDoc, doc, deleteDoc
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 
@@ -13,7 +13,7 @@ export function usePreciosTabla() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [precios, setPrecios] = useState<PrecioDoc[]>([]);
   const [loading, setLoading] = useState(true);
-  const [guardando, setGuardando] = useState<string | null>(null); // "productoId-superId"
+  const [guardando, setGuardando] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -73,5 +73,23 @@ export function usePreciosTabla() {
     }
   };
 
-  return { supermercados, productos, precios, loading, guardando, getPrecio, guardarPrecio };
+  // ✅ Nuevo: borrar precio de Firestore
+  const borrarPrecio = async (productoId: string, supermercadoId: string) => {
+    const existente = getPrecio(productoId, supermercadoId);
+    if (!existente) return;
+
+    const key = `${productoId}-${supermercadoId}`;
+    setGuardando(key);
+
+    try {
+      await deleteDoc(doc(db, 'precios', existente.id));
+      await cargar();
+    } catch (e) {
+      console.error('Error borrando precio:', e);
+    } finally {
+      setGuardando(null);
+    }
+  };
+
+  return { supermercados, productos, precios, loading, guardando, getPrecio, guardarPrecio, borrarPrecio };
 }

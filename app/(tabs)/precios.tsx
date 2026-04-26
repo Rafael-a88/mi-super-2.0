@@ -4,6 +4,7 @@ import {
   ActivityIndicator, View, useWindowDimensions, TouchableOpacity
 } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
+import { LogoSupermercado } from '@/components/logo-supermercado';
 import { usePreciosTabla } from '@/hooks/usePreciosTabla';
 
 const cap = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -17,6 +18,7 @@ function CeldaPrecio({
   precioActual,
   guardando,
   onGuardar,
+  onBorrar,
   anchoCelda,
   esMinimo,
 }: {
@@ -25,6 +27,7 @@ function CeldaPrecio({
   precioActual?: number;
   guardando: boolean;
   onGuardar: (productoId: string, supermercadoId: string, valor: string) => void;
+  onBorrar: (productoId: string, supermercadoId: string) => void;
   anchoCelda: number;
   esMinimo: boolean;
 }) {
@@ -37,6 +40,20 @@ function CeldaPrecio({
     }
   }, [precioActual, editando]);
 
+  const handleBlur = () => {
+    setEditando(false);
+
+    const valorLimpio = valor.trim();
+
+    if (valorLimpio === '') {
+      if (precioActual !== undefined) {
+        onBorrar(productoId, supermercadoId);
+      }
+    } else if (valorLimpio !== String(precioActual)) {
+      onGuardar(productoId, supermercadoId, valorLimpio);
+    }
+  };
+
   return (
     <View style={[celda.wrapper, { width: anchoCelda }]}>
       <TextInput
@@ -48,12 +65,7 @@ function CeldaPrecio({
         value={valor}
         onChangeText={setValor}
         onFocus={() => setEditando(true)}
-        onBlur={() => {
-          setEditando(false);
-          if (valor.trim() !== '' && valor !== String(precioActual)) {
-            onGuardar(productoId, supermercadoId, valor);
-          }
-        }}
+        onBlur={handleBlur}
         keyboardType="decimal-pad"
         placeholder="—"
         placeholderTextColor="#bbb"
@@ -67,7 +79,7 @@ function CeldaPrecio({
 
 export default function PreciosScreen() {
   const { width } = useWindowDimensions();
-  const { supermercados, productos, loading, guardando, getPrecio, guardarPrecio } = usePreciosTabla();
+  const { supermercados, productos, loading, guardando, getPrecio, guardarPrecio, borrarPrecio } = usePreciosTabla();
   const [busqueda, setBusqueda] = useState('');
 
   if (loading) {
@@ -95,7 +107,6 @@ export default function PreciosScreen() {
 
   const supermercadosOrdenados = [...supermercados].sort(ordenAlfabetico);
 
-  // ── Cálculo de anchos adaptativo ──────────────────────────
   const PADDING = 32;
   const espacioDisponible = width - PADDING;
   const COL_PRODUCTO = Math.floor(espacioDisponible * 0.35);
@@ -126,7 +137,7 @@ export default function PreciosScreen() {
       {busqueda.length > 0 && (
         <ThemedText style={styles.resultados}>
           {productosOrdenados.length === 0
-            ? `Sin resultados para ${busqueda}`
+            ? `Sin resultados para "${busqueda}"`
             : `${productosOrdenados.length} producto${productosOrdenados.length !== 1 ? 's' : ''} encontrado${productosOrdenados.length !== 1 ? 's' : ''}`}
         </ThemedText>
       )}
@@ -142,9 +153,7 @@ export default function PreciosScreen() {
             </View>
             {supermercadosOrdenados.map(s => (
               <View key={s.id} style={[styles.celdaHeader, { width: COL_SUPER }]}>
-                <ThemedText style={styles.headerText} numberOfLines={2} adjustsFontSizeToFit>
-                  {cap(s.nombre)}
-                </ThemedText>
+                <LogoSupermercado nombre={s.nombre} size={28} />
               </View>
             ))}
           </View>
@@ -153,7 +162,7 @@ export default function PreciosScreen() {
           {productosOrdenados.length === 0 ? (
             <View style={styles.sinResultados}>
               <ThemedText style={styles.sinResultadosText}>
-                {`Sin resultados para ${busqueda}`}
+                {`Sin resultados para "${busqueda}"`}
               </ThemedText>
             </View>
           ) : (
@@ -183,6 +192,7 @@ export default function PreciosScreen() {
                           precioActual={precio?.price}
                           guardando={guardando === key}
                           onGuardar={guardarPrecio}
+                          onBorrar={borrarPrecio}
                           anchoCelda={COL_SUPER}
                           esMinimo={precio?.price !== undefined && precio.price === minimoFila}
                         />
@@ -198,7 +208,7 @@ export default function PreciosScreen() {
       </ScrollView>
 
       <ThemedText style={styles.hint}>
-        💡 Toca un precio para editarlo · Se guarda al salir del campo
+        💡 Toca un precio para editarlo · Bórralo para eliminarlo
       </ThemedText>
     </View>
   );
