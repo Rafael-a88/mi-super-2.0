@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -8,6 +9,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -15,12 +17,16 @@ export default function TabLayout() {
         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
         tabBarButton: HapticTab,
+        sceneStyle: {
+          paddingTop: insets.top,
+        },
       }}>
+
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Buscar',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="magnifyingglass" color={color} />,
+          title: 'Inicio',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
         }}
       />
       <Tabs.Screen
@@ -59,12 +65,11 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-  name="favoritos"
-  options={{
-    href: null, // ← oculta la pestaña del tab bar sin eliminar el archivo
-  }}
-/>
-
+        name="favoritos"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

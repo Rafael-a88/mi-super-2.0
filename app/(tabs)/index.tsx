@@ -1,85 +1,76 @@
-import { useState } from 'react';
-import {
-  ScrollView, StyleSheet, TextInput,
-  TouchableOpacity, ActivityIndicator
-} from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { PriceComparison } from '@/components/price-comparison';
-import { useProductSearch } from '@/hooks/useProductSearch';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Colors } from '@/constants/theme';
 
 export default function HomeScreen() {
-  const [query, setQuery] = useState('');
-  const { result, searched, loading, handleSearch } = useProductSearch();
+  const colorScheme = useColorScheme();
+  const bgColor = Colors[colorScheme ?? 'light'].background;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <ThemedText type="title" style={styles.title}>
-        🛒 Comparador de Precios
-      </ThemedText>
-      <ThemedText style={styles.subtitle}>
-        Compara precios entre tus supermercados favoritos
-      </ThemedText>
+    <SafeAreaView style={[styles.safe, { backgroundColor: bgColor }]} edges={['top']}>
+      <View style={styles.container}>
 
-      <ThemedView style={styles.searchRow}>
-        <TextInput
-          style={styles.input}
-          placeholder="Buscar producto... (ej: leche)"
-          placeholderTextColor="#999"
-          value={query}
-          onChangeText={setQuery}
-          onSubmitEditing={() => handleSearch(query)}
-          returnKeyType="search"
-        />
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => handleSearch(query)}>
-          <ThemedText style={styles.buttonText}>Buscar</ThemedText>
-        </TouchableOpacity>
-      </ThemedView>
+        <ThemedText type="title" style={styles.titulo}>
+          🛒 Mi Super
+        </ThemedText>
 
-      {loading ? (
-        <ActivityIndicator size="large" color="#0a7ea4" style={{ marginTop: 30 }} />
-      ) : result ? (
-        <PriceComparison producto={searched} precios={result} />
-      ) : searched ? (
-        <ThemedText style={styles.noResult}>
-          No encontramos &ldquo;{searched}&rdquo; 😕
+        <ThemedText style={[styles.subtitulo, { marginBottom: 16 }]}>
+          Tu asistente de compras inteligente
         </ThemedText>
-      ) : (
-        <ThemedText style={styles.hint}>
-          💡 Busca cualquier producto añadido a la base de datos
+
+
+        <View style={styles.iconoContainer}>
+          <ThemedText style={styles.icono}>🛍️</ThemedText>
+        </View>
+
+        <ThemedText type="defaultSemiBold" style={styles.bienvenida}>
+          Bienvenido 👋
         </ThemedText>
-      )}
-    </ScrollView>
+
+        <ThemedText style={styles.descripcion}>
+          Crea tu lista de la compra, compara precios entre supermercados y ahorra dinero cada semana.
+        </ThemedText>
+
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, gap: 16 },
-  title: { textAlign: 'center', marginBottom: 4 },
-  subtitle: { textAlign: 'center', opacity: 0.6, marginBottom: 8 },
-  searchRow: {
-    flexDirection: 'row',
-    gap: 8,
-    backgroundColor: 'transparent',
-  },
-  input: {
+  safe: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 10,
-    padding: 10,
-    fontSize: 16,
-    color: '#000',
   },
-  button: {
-    backgroundColor: '#0a7ea4',
-    borderRadius: 10,
-    paddingHorizontal: 16,
+  container: {
+    flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 32,
+    gap: 16,
   },
-  buttonText: { color: 'white', fontWeight: 'bold' },
-  noResult: { textAlign: 'center', marginTop: 20, opacity: 0.6 },
-  hint: { textAlign: 'center', marginTop: 12, opacity: 0.5 },
+  titulo: {
+    textAlign: 'center',
+  },
+  subtitulo: {
+    fontSize: 16,
+    opacity: 0.6,
+    textAlign: 'center',
+  },
+  iconoContainer: {
+    marginVertical: 24,
+  },
+  icono: {
+    fontSize: 120,
+  },
+  bienvenida: {
+    fontSize: 24,
+    textAlign: 'center',
+  },
+  descripcion: {
+    fontSize: 15,
+    opacity: 0.7,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
 });

@@ -95,21 +95,11 @@ export default function PreciosScreen() {
 
   const supermercadosOrdenados = [...supermercados].sort(ordenAlfabetico);
 
+  // ── Cálculo de anchos adaptativo ──────────────────────────
   const PADDING = 32;
-  const MIN_COL_PRODUCTO = 180;
-  const MIN_COL_SUPER = 90;
   const espacioDisponible = width - PADDING;
-
-  const anchoSuperIdeal = Math.max(
-    MIN_COL_SUPER,
-    Math.floor((espacioDisponible - MIN_COL_PRODUCTO) / supermercadosOrdenados.length)
-  );
-  const anchoProducto = Math.max(
-    MIN_COL_PRODUCTO,
-    espacioDisponible - anchoSuperIdeal * supermercadosOrdenados.length
-  );
-  const anchoTotal = anchoProducto + anchoSuperIdeal * supermercadosOrdenados.length;
-  const necesitaScrollH = anchoTotal > espacioDisponible;
+  const COL_PRODUCTO = Math.floor(espacioDisponible * 0.35);
+  const COL_SUPER = Math.floor((espacioDisponible * 0.65) / supermercadosOrdenados.length);
 
   return (
     <View style={styles.container}>
@@ -141,76 +131,70 @@ export default function PreciosScreen() {
         </ThemedText>
       )}
 
+      {/* Tabla */}
       <ScrollView style={styles.scrollOuter} showsVerticalScrollIndicator={true}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={necesitaScrollH}
-          scrollEnabled={necesitaScrollH}
-          bounces={false}
-        >
-          <View style={{ width: necesitaScrollH ? anchoTotal : espacioDisponible }}>
+        <View style={{ width: espacioDisponible }}>
 
-            {/* CABECERA */}
-            <View style={styles.fila}>
-              <View style={[styles.celdaHeader, styles.celdaHeaderProducto, { width: anchoProducto }]}>
-                <ThemedText style={styles.headerText}>Producto</ThemedText>
-              </View>
-              {supermercadosOrdenados.map(s => (
-                <View key={s.id} style={[styles.celdaHeader, { width: anchoSuperIdeal }]}>
-                  <ThemedText style={styles.headerText} numberOfLines={2} adjustsFontSizeToFit>
-                    {cap(s.nombre)}
-                  </ThemedText>
-                </View>
-              ))}
+          {/* CABECERA */}
+          <View style={styles.fila}>
+            <View style={[styles.celdaHeader, styles.celdaHeaderProducto, { width: COL_PRODUCTO }]}>
+              <ThemedText style={styles.headerText}>Producto</ThemedText>
             </View>
-
-            {/* FILAS DE PRODUCTOS */}
-            {productosOrdenados.length === 0 ? (
-              <View style={styles.sinResultados}>
-                <ThemedText style={styles.sinResultadosText}>
-                  {`Sin resultados para ${busqueda}`}
+            {supermercadosOrdenados.map(s => (
+              <View key={s.id} style={[styles.celdaHeader, { width: COL_SUPER }]}>
+                <ThemedText style={styles.headerText} numberOfLines={2} adjustsFontSizeToFit>
+                  {cap(s.nombre)}
                 </ThemedText>
               </View>
-            ) : (
-              productosOrdenados.map((p, i) => {
-                const preciosFila = supermercadosOrdenados
-                  .map(s => getPrecio(p.id, s.id)?.price)
-                  .filter((v): v is number => v !== undefined);
-
-                const minimoFila = preciosFila.length > 0 ? Math.min(...preciosFila) : undefined;
-
-                return (
-                  <View key={p.id} style={[styles.fila, i % 2 === 0 && styles.filaAlterna]}>
-                    <View style={[styles.celdaProducto, { width: anchoProducto }]}>
-                      <ThemedText style={styles.productoText} numberOfLines={2} adjustsFontSizeToFit>
-                        {cap(p.nombre)}
-                      </ThemedText>
-                    </View>
-
-                    {supermercadosOrdenados.map(s => {
-                      const precio = getPrecio(p.id, s.id);
-                      const key = `${p.id}-${s.id}`;
-                      return (
-                        <View key={s.id} style={[styles.celdaPrecioWrapper, { width: anchoSuperIdeal }]}>
-                          <CeldaPrecio
-                            productoId={p.id}
-                            supermercadoId={s.id}
-                            precioActual={precio?.price}
-                            guardando={guardando === key}
-                            onGuardar={guardarPrecio}
-                            anchoCelda={anchoSuperIdeal}
-                            esMinimo={precio?.price !== undefined && precio.price === minimoFila}
-                          />
-                        </View>
-                      );
-                    })}
-                  </View>
-                );
-              })
-            )}
-
+            ))}
           </View>
-        </ScrollView>
+
+          {/* FILAS DE PRODUCTOS */}
+          {productosOrdenados.length === 0 ? (
+            <View style={styles.sinResultados}>
+              <ThemedText style={styles.sinResultadosText}>
+                {`Sin resultados para ${busqueda}`}
+              </ThemedText>
+            </View>
+          ) : (
+            productosOrdenados.map((p, i) => {
+              const preciosFila = supermercadosOrdenados
+                .map(s => getPrecio(p.id, s.id)?.price)
+                .filter((v): v is number => v !== undefined);
+
+              const minimoFila = preciosFila.length > 0 ? Math.min(...preciosFila) : undefined;
+
+              return (
+                <View key={p.id} style={[styles.fila, i % 2 === 0 && styles.filaAlterna]}>
+                  <View style={[styles.celdaProducto, { width: COL_PRODUCTO }]}>
+                    <ThemedText style={styles.productoText} numberOfLines={2} adjustsFontSizeToFit>
+                      {cap(p.nombre)}
+                    </ThemedText>
+                  </View>
+
+                  {supermercadosOrdenados.map(s => {
+                    const precio = getPrecio(p.id, s.id);
+                    const key = `${p.id}-${s.id}`;
+                    return (
+                      <View key={s.id} style={[styles.celdaPrecioWrapper, { width: COL_SUPER }]}>
+                        <CeldaPrecio
+                          productoId={p.id}
+                          supermercadoId={s.id}
+                          precioActual={precio?.price}
+                          guardando={guardando === key}
+                          onGuardar={guardarPrecio}
+                          anchoCelda={COL_SUPER}
+                          esMinimo={precio?.price !== undefined && precio.price === minimoFila}
+                        />
+                      </View>
+                    );
+                  })}
+                </View>
+              );
+            })
+          )}
+
+        </View>
       </ScrollView>
 
       <ThemedText style={styles.hint}>
@@ -244,6 +228,7 @@ const styles = StyleSheet.create({
 
   fila: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
   filaAlterna: { backgroundColor: '#f9f9f9' },
+
   celdaHeader: {
     backgroundColor: '#0a7ea4',
     paddingVertical: 10,
@@ -255,6 +240,7 @@ const styles = StyleSheet.create({
   },
   celdaHeaderProducto: { borderTopLeftRadius: 8 },
   headerText: { color: 'white', fontWeight: 'bold', fontSize: 13, textAlign: 'center' },
+
   celdaProducto: {
     padding: 10,
     justifyContent: 'center',
@@ -262,6 +248,7 @@ const styles = StyleSheet.create({
     borderRightColor: '#0a7ea4',
   },
   productoText: { fontSize: 14, fontWeight: '600' },
+
   celdaPrecioWrapper: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -269,6 +256,7 @@ const styles = StyleSheet.create({
     borderRightColor: '#f0f0f0',
     paddingVertical: 4,
   },
+
   sinResultados: { padding: 24, alignItems: 'center' },
   sinResultadosText: { opacity: 0.5, fontSize: 14 },
   hint: { textAlign: 'center', opacity: 0.4, fontSize: 12 },
